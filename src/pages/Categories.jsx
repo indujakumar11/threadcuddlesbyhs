@@ -1,66 +1,58 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import Reveal from '../components/Reveal.jsx';
+import CollectionTiles, { ColourChips } from '../components/CollectionTiles.jsx';
 import { categories } from '../data/categories.js';
-import { getProductsByCategory } from '../data/products.js';
-import { smallImage, srcSet, handleImageError } from '../utils/images.js';
+import { styles, colours } from '../data/collections.js';
+import { products, filterProducts } from '../data/products.js';
+import { asset } from '../utils/asset.js';
 import { useSeo } from '../hooks/useSeo.js';
 import './Categories.css';
 
+/** All the ways to browse, on one page (the phone tab bar's "Collections"). */
 export default function Categories() {
   useSeo({
-    title: 'Categories',
-    description: 'Explore Thread Cuddles by HS collections — silk thread bangles, hair accessories and saree pins.',
+    title: 'Collections',
+    description: 'Browse Thread Cuddles by HS by category, style and colour — silk thread bangles, kundan, brooches, saree pins and hair accessories.',
   });
 
-  return (
-    <main id="main" className="page categories-page">
-      <h1 className="visually-hidden">Our collections</h1>
+  const groups = [
+    {
+      title: 'Shop by Category',
+      items: [
+        ...categories.map((c) => ({ label: c.name, to: `/shop?category=${c.slug}`, image: c.image, count: filterProducts({ category: c.slug }).length })),
+        { label: 'Shop All', to: '/shop', image: asset('images/bangles/img_6584.webp'), count: products.length },
+      ],
+    },
+    {
+      title: 'Shop by Style',
+      items: styles
+        .map((s) => ({ label: s.name, to: `/shop?style=${s.slug}`, image: s.image, count: filterProducts({ style: s.slug }).length }))
+        .filter((t) => t.count > 0),
+    },
+    {
+      title: 'Picks',
+      items: [
+        { label: 'New Arrivals ✨', to: '/shop?list=new', image: asset('images/bangles/img_6575.webp'), count: filterProducts({ list: 'new' }).length },
+        { label: 'Best Sellers 🔥', to: '/shop?list=bestsellers', image: asset('images/bangles/img_6552.webp'), count: filterProducts({ list: 'bestsellers' }).length },
+      ],
+    },
+  ];
+  const colourChips = colours
+    .map((c) => ({ label: c.name, to: `/shop?colour=${c.slug}`, swatch: c.swatch, count: filterProducts({ colour: c.slug }).length }))
+    .filter((c) => c.count > 0);
 
+  return (
+    <main id="main" className="page collections">
       <div className="container">
-        {categories.map((cat, i) => {
-          const items = getProductsByCategory(cat.slug);
-          const preview = items.slice(0, 3);
-          return (
-            <section key={cat.slug} className={`cat-row ${i % 2 ? 'cat-row--flip' : ''}`} aria-labelledby={`cat-${cat.slug}`}>
-              <Reveal className="cat-row__media">
-                <Link to={`/shop?category=${cat.slug}`} tabIndex={-1} aria-hidden="true">
-                  <img
-                    src={smallImage(cat.image)}
-                    srcSet={srcSet(cat.image)}
-                    sizes="(max-width: 900px) 92vw, 48vw"
-                    alt=""
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    onError={handleImageError}
-                  />
-                </Link>
-              </Reveal>
-              <Reveal className="cat-row__copy" delay={120}>
-                <span className="cat-row__num">0{i + 1}</span>
-                <h2 id={`cat-${cat.slug}`}>{cat.name}</h2>
-                <p className="cat-row__desc">{cat.description}</p>
-                <p className="cat-row__count">
-                  {items.length} {items.length === 1 ? 'design' : 'designs'}
-                </p>
-                {preview.length > 0 && (
-                  <ul className="cat-row__preview">
-                    {preview.map((p) => (
-                      <li key={p.id}>
-                        <Link to={`/product/${p.id}`} title={`${p.name} (${p.id})`}>
-                          <img src={smallImage(p.images[0])} alt={p.name} loading="lazy" onError={handleImageError} />
-                          <span>{p.id}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <Link to={`/shop?category=${cat.slug}`} className="btn btn--outline">
-                  Explore {cat.name} <ArrowRight size={15} strokeWidth={1.5} />
-                </Link>
-              </Reveal>
-            </section>
-          );
-        })}
+        <h1 className="collections__title">Collections</h1>
+        {groups.map((g) => (
+          <section key={g.title} className="collections__group" aria-label={g.title}>
+            <h2 className="block-head__title">{g.title}</h2>
+            <CollectionTiles items={g.items} />
+          </section>
+        ))}
+        <section className="collections__group" aria-label="Shop by Colour">
+          <h2 className="block-head__title">Shop by Colour</h2>
+          <ColourChips items={colourChips} />
+        </section>
       </div>
     </main>
   );

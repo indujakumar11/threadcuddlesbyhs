@@ -1,21 +1,104 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
 import Logo from './Logo.jsx';
-import WhatsAppButton from './WhatsAppButton.jsx';
+import WhatsAppQuickMenu from './WhatsAppQuickMenu.jsx';
+import { WhatsAppIcon } from './BrandIcons.jsx';
 import { categories } from '../data/categories.js';
+import { styles, colours } from '../data/collections.js';
+import { getCustomOrderWhatsAppUrl, getGeneralWhatsAppUrl } from '../utils/whatsapp.js';
 import './Header.css';
 
-export const NAV_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'Shop All', to: '/shop' },
-  ...categories.map((c) => ({ label: c.shortName ?? c.name, to: `/shop?category=${c.slug}`, slug: c.slug })),
-  { label: 'About & Contact', to: '/#about' },
+/** Main menu — used by the desktop nav and the phone menu. */
+export const MENU = [
+  {
+    label: 'Shop by Category',
+    children: [
+      { label: 'Shop All', to: '/shop' },
+      ...categories.map((c) => ({ label: c.name, to: `/shop?category=${c.slug}` })),
+    ],
+  },
+  { label: 'Shop by Style', children: styles.map((s) => ({ label: s.name, to: `/shop?style=${s.slug}` })) },
+  {
+    label: 'Shop by Colour',
+    children: colours.map((c) => ({ label: c.name, to: `/shop?colour=${c.slug}`, swatch: c.swatch })),
+  },
+  { label: 'New Arrivals', to: '/shop?list=new', badge: 'New!' },
+  { label: 'Custom Orders', href: getCustomOrderWhatsAppUrl(), badge: 'Enquire Now' },
+  { label: 'About', to: '/about' },
 ];
 
-export default function Header() {
+function MenuLink({ item, className, onClick, children }) {
+  const body = children ?? item.label;
+  if (item.href) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <Link to={item.to} className={className} onClick={onClick}>
+      {body}
+    </Link>
+  );
+}
+
+const Swatch = ({ value }) => <span className="swatch" style={{ background: value }} aria-hidden="true" />;
+
+/** Desktop dropdown: opens on hover, click or keyboard; closes on Escape / outside click. */
+function NavDropdown({ item, open, setOpen }) {
+  const ref = useRef(null);
+  const timer = useRef();
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open, setOpen]);
+  const enter = () => {
+    clearTimeout(timer.current);
+    setOpen(true);
+  };
+  const leave = () => {
+    timer.current = setTimeout(() => setOpen(false), 120);
+  };
+  return (
+    <li
+      ref={ref}
+      className={`nav-dd ${open ? 'is-open' : ''}`}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false);
+          ref.current?.querySelector('button')?.focus();
+        }
+      }}
+    >
+      <button type="button" className="header__link" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {item.label}
+        <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
+      </button>
+      <ul className="nav-dd__panel" hidden={!open}>
+        {item.children.map((c) => (
+          <li key={c.label}>
+            <MenuLink item={c} className="nav-dd__link" onClick={() => setOpen(false)}>
+              {c.swatch && <Swatch value={c.swatch} />}
+              {c.label}
+            </MenuLink>
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+export default function Header({ hideOnMobile = false }) {
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // phone menu
+  const [level, setLevel] = useState(null); // phone sub-menu index
+  const [dd, setDd] = useState(null); // open desktop dropdown index
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState('');
   const inputRef = useRef(null);
@@ -31,14 +114,17 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close menus whenever the route changes.
+  // Close everything whenever the route changes.
   useEffect(() => {
     setOpen(false);
+    setLevel(null);
+    setDd(null);
     setSearchOpen(false);
   }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
     if (open && headerRef.current) setMenuTop(headerRef.current.getBoundingClientRect().bottom);
+    if (!open) setLevel(null);
     document.body.style.overflow = open ? 'hidden' : '';
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -54,21 +140,12 @@ export default function Header() {
     if (searchOpen) setTimeout(() => inputRef.current?.focus(), 50);
   }, [searchOpen]);
 
-  // Lets other components (e.g. the mobile tab bar) open search.
+  // Lets other components open search.
   useEffect(() => {
     const openSearch = () => setSearchOpen(true);
     window.addEventListener('tc:open-search', openSearch);
     return () => window.removeEventListener('tc:open-search', openSearch);
   }, []);
-
-  const params = new URLSearchParams(location.search);
-  const isActive = (l) => {
-    if (l.to.includes('#')) return location.pathname === '/' && location.hash === '#about';
-    if (l.to === '/') return location.pathname === '/' && !location.hash;
-    if (l.slug) return location.pathname === '/shop' && params.get('category') === l.slug;
-    if (l.to === '/shop') return location.pathname === '/shop' && !params.get('category');
-    return false;
-  };
 
   const submitSearch = (e) => {
     e.preventDefault();
@@ -77,8 +154,19 @@ export default function Header() {
     setQ('');
   };
 
+  const isActive = (item) => {
+    const here = location.pathname + location.search;
+    if (item.children) return item.children.some((c) => c.to && c.to !== '/shop' && here === c.to);
+    return item.to && here === item.to;
+  };
+
+  const sub = level !== null ? MENU[level] : null;
+
   return (
-    <header ref={headerRef} className={`header ${scrolled ? 'header--scrolled' : ''} ${open ? 'header--open' : ''}`}>
+    <header
+      ref={headerRef}
+      className={`header ${scrolled ? 'header--scrolled' : ''} ${open ? 'header--open' : ''} ${hideOnMobile ? 'header--hide-mobile' : ''}`}
+    >
       <div className="container header__top">
         <div className="header__side">
           <button
@@ -89,11 +177,10 @@ export default function Header() {
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
           >
-            {open ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
+            {open ? <X size={24} strokeWidth={1.4} /> : <Menu size={24} strokeWidth={1.4} />}
           </button>
           <button type="button" className="header__icon header__search-btn" onClick={() => setSearchOpen(true)} aria-label="Search products">
-            <Search size={19} strokeWidth={1.5} />
-            <span className="header__search-label">Search</span>
+            <Search size={20} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -103,21 +190,26 @@ export default function Header() {
 
         <div className="header__side header__side--right">
           <button type="button" className="header__icon header__search-mobile" onClick={() => setSearchOpen(true)} aria-label="Search products">
-            <Search size={20} strokeWidth={1.5} />
+            <Search size={22} strokeWidth={1.5} />
           </button>
-          <WhatsAppButton variant="gold" size="sm" label="Enquire" className="header__wa" />
+          <WhatsAppQuickMenu />
         </div>
       </div>
 
       <nav className="header__nav" aria-label="Main">
         <ul className="container header__nav-list">
-          {NAV_LINKS.map((l) => (
-            <li key={l.label}>
-              <Link to={l.to} className={`header__link ${isActive(l) ? 'is-active' : ''}`} aria-current={isActive(l) ? 'page' : undefined}>
-                {l.label}
-              </Link>
-            </li>
-          ))}
+          {MENU.map((item, i) =>
+            item.children ? (
+              <NavDropdown key={item.label} item={item} open={dd === i} setOpen={(v) => setDd((cur) => (v ? i : cur === i ? null : cur))} />
+            ) : (
+              <li key={item.label}>
+                <MenuLink item={item} className={`header__link ${isActive(item) ? 'is-active' : ''}`}>
+                  {item.badge && <span className="nav-badge">{item.badge}</span>}
+                  {item.label}
+                </MenuLink>
+              </li>
+            )
+          )}
         </ul>
       </nav>
 
@@ -143,7 +235,7 @@ export default function Header() {
         </form>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Phone menu: full screen, with a second level for each "Shop by…" group */}
       <div
         id="mobile-menu"
         className={`mobile-menu ${open ? 'is-open' : ''}`}
@@ -151,19 +243,47 @@ export default function Header() {
         aria-hidden={!open}
         inert={open ? undefined : ''}
       >
-        <nav className="mobile-menu__nav" aria-label="Mobile">
-          {NAV_LINKS.map((l, i) => (
-            <Link
-              key={l.label}
-              to={l.to}
-              className={`mobile-menu__link ${isActive(l) ? 'is-active' : ''}`}
-              style={{ transitionDelay: open ? `${60 + i * 40}ms` : '0ms' }}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <WhatsAppButton className="mobile-menu__cta" />
+        <div className={`mobile-menu__levels ${sub ? 'is-sub' : ''}`}>
+          <nav className="mobile-menu__level" aria-label="Menu" inert={sub ? '' : undefined}>
+            {MENU.map((item, i) =>
+              item.children ? (
+                <button type="button" key={item.label} className="mobile-menu__link" onClick={() => setLevel(i)}>
+                  {item.label}
+                  <ArrowRight size={22} strokeWidth={1.3} aria-hidden="true" />
+                </button>
+              ) : (
+                <MenuLink key={item.label} item={item} className="mobile-menu__link">
+                  <span>
+                    {item.label}
+                    {item.badge && <span className="nav-badge nav-badge--inline">{item.badge}</span>}
+                  </span>
+                </MenuLink>
+              )
+            )}
+          </nav>
+          <nav className="mobile-menu__level" aria-label={sub?.label ?? 'Sub menu'} inert={sub ? undefined : ''}>
+            {sub && (
+              <>
+                <button type="button" className="mobile-menu__back" onClick={() => setLevel(null)}>
+                  <ArrowLeft size={20} strokeWidth={1.4} aria-hidden="true" /> {sub.label}
+                </button>
+                {sub.children.map((c) => (
+                  <MenuLink key={c.label} item={c} className="mobile-menu__link mobile-menu__link--sub">
+                    <span>
+                      {c.swatch && <Swatch value={c.swatch} />}
+                      {c.label}
+                    </span>
+                  </MenuLink>
+                ))}
+              </>
+            )}
+          </nav>
+        </div>
+        <div className="mobile-menu__foot">
+          <a href={getGeneralWhatsAppUrl()} target="_blank" rel="noopener noreferrer" className="mobile-menu__wa">
+            <WhatsAppIcon size={20} /> Chat with us on WhatsApp
+          </a>
+        </div>
       </div>
     </header>
   );

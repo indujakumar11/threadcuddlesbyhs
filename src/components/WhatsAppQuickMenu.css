@@ -1,0 +1,81 @@
+.waq { position: relative; display: inline-flex; }
+.waq__trigger {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--wa-bright);
+  transition: background-color 0.25s var(--ease);
+}
+.waq__trigger:hover { background: rgba(37, 211, 102, 0.1); }
+
+.waq__panel {
+  position: absolute;
+  z-index: 70;
+  background: var(--white);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 48px -24px rgba(73, 53, 47, 0.45);
+  overflow: hidden;
+}
+.waq__panel[hidden] { display: none; }
+.waq__head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  background: var(--wa-green);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.waq__head span { flex: 1; }
+.waq__close { color: inherit; display: grid; place-items: center; width: 32px; height: 32px; margin: -0.4rem -0.4rem -0.4rem 0; }
+.waq__panel ul { list-style: none; margin: 0; padding: 0.35rem 0; }
+.waq__panel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 46px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  transition: background-color 0.2s var(--ease);
+}
+.waq__panel a:hover,
+.waq__panel a:focus-visible { background: var(--cream); }
+.waq__panel a svg { color: var(--text-muted); flex-shrink: 0; }
+
+/* header dropdown */
+.waq--dropdown .waq__panel {
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  border-radius: 16px;
+}
+
+/* bottom sheet (phones) */
+.waq--sheet { position: static; }
+.waq--sheet .waq__panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: waq-up 0.3s var(--ease);
+  z-index: 90;
+}
+.waq--sheet .waq__panel a { min-height: 54px; font-size: 1rem; }
+.waq__backdrop { display: none; }
+.waq--sheet.is-open .waq__backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: rgba(40, 26, 20, 0.35);
+  animation: waq-fade 0.3s var(--ease);
+}
+@keyframes waq-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes waq-fade { from { opacity: 0; } to { opacity: 1; } }

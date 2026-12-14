@@ -1,30 +1,28 @@
-import { useEffect, useState } from 'react';
 import { siteConfig } from '../config/siteConfig.js';
 import './AnnouncementBar.css';
 
-/** Slim top bar that gently rotates through short brand messages. */
+/** Dark strip at the top of every page; the messages scroll past continuously. */
 export default function AnnouncementBar() {
   const messages = siteConfig.announcements ?? [];
-  const [i, setI] = useState(0);
-
-  useEffect(() => {
-    if (messages.length < 2) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setI((n) => (n + 1) % messages.length), 4200);
-    return () => clearInterval(t);
-  }, [messages.length]);
-
   if (!messages.length) return null;
+  // Repeated so the strip is always full; the second half is a copy for a seamless loop.
+  const run = Array.from({ length: 4 }, () => messages).flat();
+  const group = (hidden) => (
+    <div className="announce__group" aria-hidden={hidden || undefined}>
+      {run.map((m, i) => (
+        <span key={i} className="announce__msg">
+          {m}
+          <span className="announce__dot" aria-hidden="true">✦</span>
+        </span>
+      ))}
+    </div>
+  );
   return (
     <div className="announce" role="region" aria-label="Announcements">
-      <div className="announce__track" aria-live="polite">
-        {messages.map((m, n) => (
-          <p key={m} className={`announce__msg ${n === i ? 'is-active' : ''}`} aria-hidden={n !== i}>
-            <span className="announce__dot" aria-hidden="true">✦</span>
-            {m}
-            <span className="announce__dot" aria-hidden="true">✦</span>
-          </p>
-        ))}
+      <p className="visually-hidden">{messages.join(' · ')}</p>
+      <div className="announce__track" aria-hidden="true">
+        {group(false)}
+        {group(true)}
       </div>
     </div>
   );

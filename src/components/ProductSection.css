@@ -1,0 +1,28 @@
+/* grid inside the page container on desktop */
+.psec {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  max-width: var(--container);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.psec__item { min-width: 0; } /* lets one-line product names shorten with "…" instead of widening the card */
+@media (max-width: 1000px) {
+  .psec { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .psec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* phones: one sideways-swipe row, ~2.2 cards visible */
+  .psec--swipe {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .psec--swipe::-webkit-scrollbar { display: none; }
+  .psec--swipe .psec__item { flex: 0 0 44%; scroll-snap-align: start; }
+}

@@ -1,0 +1,89 @@
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--grid-gap);
+}
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--peach);
+  color: var(--white);
+}
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease);
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(30, 18, 12, 0) 52%, rgba(30, 18, 12, 0.72));
+}
+.tile:hover img { transform: scale(1.05); }
+.tile__label {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.95rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.tile__label svg { transition: transform 0.3s var(--ease); }
+.tile:hover .tile__label svg { transform: translateX(3px); }
+.tile__count {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  z-index: 1;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.colour-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.colour-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0 1.1rem 0 0.6rem;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 500;
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.colour-chip:hover { border-color: var(--gold); box-shadow: 0 8px 20px -14px rgba(73, 53, 47, 0.5); }
+.colour-chip__dot { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+.colour-chip__count { font-size: 0.72rem; color: var(--text-muted); }
+
+@media (max-width: 760px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { border-radius: 18px; }
+  .tile__label { left: 0.75rem; bottom: 0.7rem; font-size: 0.9rem; }
+  .colour-chip { min-height: 42px; font-size: 0.88rem; }
+  .colour-chip__dot { width: 24px; height: 24px; }
+}

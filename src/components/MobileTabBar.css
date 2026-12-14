@@ -9,26 +9,27 @@
     bottom: 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
     background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid var(--border);
   }
+  .tabbar__wa { display: flex; }
   .tabbar__item {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
+    gap: 0.25rem;
     height: 64px;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--text-muted);
   }
-  .tabbar__item.is-active { color: var(--text); }
+  .tabbar__item.is-active { color: var(--brown); font-weight: 600; }
   .tabbar__item.is-active svg { color: var(--gold-deep); }
-  .tabbar__item--wa { color: #3d8b5a; }
+  .tabbar__item--wa { color: var(--wa-green); }
 }

@@ -9,9 +9,10 @@ import './Footer.css';
 const FOOTER_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Shop All', to: '/shop' },
+  { label: 'New Arrivals', to: '/shop?list=new' },
+  { label: 'Best Sellers', to: '/shop?list=bestsellers' },
   { label: 'All Collections', to: '/categories' },
-  { label: 'About Us', to: '/#about' },
-  { label: 'Contact', to: '/#contact' },
+  { label: 'About Us', to: '/about' },
 ];
 
 export default function Footer() {

@@ -11,6 +11,11 @@
   --text: #49352f;
   --text-muted: #8b7770;
   --border: #f0e4de;
+  --cream: #fff6ec;
+  --brown: #4f3326;
+  --wa-green: #1d7a3e;        /* WhatsApp action green, dark enough for white text */
+  --wa-green-hover: #166332;
+  --wa-bright: #25d366;
 
   /* Epilogue for everything (as on the reference site); Playfair Display only for the logo and hero title */
   --font-sans: 'Epilogue', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -22,7 +27,8 @@
   --radius-card: 24px;
   --shadow-soft: 0 24px 50px -28px rgba(73, 53, 47, 0.35);
 
-  --header-h: 127px; /* two-row sticky header on desktop */
+  --header-h: 135px; /* two-row sticky header on desktop */
+  --grid-gap: 10px;  /* tight gaps between cards and tiles, as on the reference site */
   --gutter: clamp(1rem, 4vw, 3rem);
   --container: 1280px;
   --section-y: clamp(4.5rem, 10vw, 8.5rem);
@@ -30,7 +36,7 @@
   color-scheme: light;
 }
 @media (max-width: 960px) {
-  :root { --header-h: 68px; }
+  :root { --header-h: 68px; --grid-gap: 7px; }
 }
 
 /* ───────────── Base ───────────── */
@@ -80,6 +86,29 @@ h1, h2, h3, h4 {
 }
 .section { padding-block: var(--section-y); }
 .section--peach { background: var(--peach); }
+
+/* Compact home/shop blocks: left-aligned bold heading, optional "View all" link */
+.block { padding-block: clamp(2.25rem, 4.5vw, 3.5rem); }
+.block--cream { background: var(--cream); }
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem);
+}
+.block-head__title { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 600; }
+.block-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--gold-deep);
+  transition: gap 0.25s var(--ease);
+}
+.block-head__link:hover { gap: 0.6rem; }
 .visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -206,11 +235,13 @@ h1, h2, h3, h4 {
 
 .page {
   flex: 1;
-  animation: page-in 0.6s var(--ease) both;
+  /* Fade only — no transform: a transform on the page would pin position:fixed
+     children (sticky enquiry bar, filter panel) to the page instead of the screen. */
+  animation: page-in 0.5s var(--ease) backwards;
 }
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

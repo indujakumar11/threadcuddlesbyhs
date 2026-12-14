@@ -35,4 +35,11 @@ export const getProductWhatsAppUrl = (product) => buildWhatsAppUrl(getProductEnq
 export const getGeneralEnquiryMessage = () =>
   `Hi! I came across ${siteConfig.displayName} and would love to know more about your handmade collection.`;
 
+/** The ready-made messages in siteConfig.quickMessages, with their wa.me links. */
+export const getQuickMessageLinks = () =>
+  (siteConfig.quickMessages ?? []).map((m) => ({ label: m.label, href: buildWhatsAppUrl(m.text) }));
+
+export const getCustomOrderWhatsAppUrl = () =>
+  buildWhatsAppUrl(siteConfig.quickMessages?.find((m) => /custom/i.test(m.label))?.text ?? getGeneralEnquiryMessage());
+
 export const getGeneralWhatsAppUrl = () => buildWhatsAppUrl(getGeneralEnquiryMessage());
